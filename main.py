@@ -1,4 +1,4 @@
-"""SmartNest • mô phỏng điều khiển ba thiết bị trên máy tính."""
+﻿"""SmartNest • mô phỏng điều khiển ba thiết bị trên máy tính."""
 import sys
 from datetime import datetime, timedelta
 from threading import Thread
@@ -10,7 +10,7 @@ from PyQt5.QtWidgets import QApplication, QWidget
 from build_ui import build, ROOT
 from icons import icon
 from room import Room, NAMES
-from lstm import Forecaster
+from lstm import Forecaster, HISTORY
 from weather import VN, read_saved, forecast
 
 # Tự đồng bộ file Python từ dashboard.ui trước khi nạp lớp giao diện.
@@ -60,6 +60,11 @@ class Dashboard(QWidget, Ui_Dashboard):
         self.update_room()
 
         self.conditions = read_saved()
+        self.last_sync = None
+        self.poll = QTimer(self)
+        self.poll.setTimerType(Qt.PreciseTimer)
+        self.poll.setInterval(60_000)
+        self.poll.timeout.connect(self.refresh)
         self.received.connect(self.show_weather)
         self.reload.clicked.connect(self.refresh)
         self.show_weather(None)
@@ -67,7 +72,7 @@ class Dashboard(QWidget, Ui_Dashboard):
         self.timer(1000, self.show_time)
         self.timer(40, self.fan.rotate)
         if online:
-            self.timer(15 * 60 * 1000, self.refresh)
+            self.poll.start()
             self.refresh()
 
     def timer(self, milliseconds, callback):
@@ -99,7 +104,10 @@ class Dashboard(QWidget, Ui_Dashboard):
         if not self.reload.isEnabled():
             return
         self.reload.setEnabled(False)
-        self.source.setText("Đang cập nhật…")
+        if self.poll.isActive():
+            self.poll.start()  # Nếu vừa bấm làm mới, chờ đủ một phút cho lượt tự động kế.
+        if self.last_sync is None:
+            self.status_line("Đang đồng bộ…")
 
         def fetch():
             try:
@@ -114,13 +122,30 @@ class Dashboard(QWidget, Ui_Dashboard):
         # Chỉ tải dữ liệu ở luồng nền. Qt cập nhật các widget trên luồng chính.
         Thread(target=fetch, daemon=True).start()
 
+    def status_line(self, note=""):
+        now = datetime.now(VN)
+
+        def clock(stamp, fmt):
+            if stamp is None:
+                return "—"
+            if stamp.date() != now.date():
+                fmt += " %d/%m"
+            return stamp.strftime(fmt)
+
+        stamp = self.conditions.stamp if self.conditions else None
+        measured = clock(stamp, "%H:%M")
+        synced = clock(self.last_sync, "%H:%M:%S")
+        text = f"Đo lúc {measured}"
+        self.foot.setText(text + (f"    ·    {note}" if note else ""))
+
     def show_weather(self, data):
         self.reload.setEnabled(True)
         if data is not None:
+            self.last_sync = datetime.now(VN)
             self.conditions = data
         w = self.conditions
         if w is None:
-            self.source.setText("Chưa có dữ liệu")
+            self.status_line("Chưa có dữ liệu")
             self.outdoor.setText("—")
             self.inside.setText("—")
             self.predicted.setText("—")
@@ -128,28 +153,30 @@ class Dashboard(QWidget, Ui_Dashboard):
             self.humidity.setText("Thử nút cập nhật")
             return
 
-        # Cả hai ô dùng cùng mốc đo tròn giờ tại trạm VVTS.
-        stamp, temperature, humidity = w.samples[-1]
+        stamp, temperature, humidity = w.observations[-1]
         self.outdoor.setText(f"{temperature:.0f}°")
         self.symbol.setPixmap(icon(w.symbol, 66))
         self.description.setText(w.description)
-        self.humidity.setText(f"Độ ẩm ngoài trời  {humidity:.0f}%")
-        self.foot.setText(f"Trạm Tân Sơn Nhất   ·   Số đo lúc {stamp:%H:%M, %d/%m/%Y}")
-        if data is None:
-            source = f"Bản lưu  ·  {stamp:%H:%M %d/%m}"
-        elif datetime.now(VN) - stamp > timedelta(minutes=90):
-            source = f"Dữ liệu cũ  ·  {stamp:%H:%M %d/%m}"
-        else:
-            source = f"METAR  ·  {stamp:%H:%M}"
-        self.source.setText(source)
-
-        # Dùng 24 mốc để dự báo, chỉ vẽ 12 giờ vừa qua cho dễ nhìn.
-        future = self.model.predict(w.samples)
+        self.humidity.setText(f"Độ ẩm  {humidity:.0f}%")
         self.inside.setText(degrees(temperature))
-        self.plot.set_data([row[1] for row in w.samples[-13:]], future, stamp)
-        self.predicted.setText(degrees(future[-1]))
-        end = stamp + timedelta(hours=len(future))
-        self.forecastTitle.setText(f"Dự báo {end:%H:%M}  ·  {end:%d/%m}")
+        note = ""
+        if data is None:
+            note = "Bản lưu"
+        elif self.last_sync - stamp > timedelta(minutes=90):
+            note = "Dữ liệu cũ"
+        self.status_line(note)
+
+        # Thiếu lịch sử thì vẫn hiển thị số đo mới, không tự điền giá trị giả.
+        future = []
+        if len(w.samples) == HISTORY:
+            future = self.model.predict(w.samples)
+            end = w.samples[-1][0] + timedelta(hours=len(future))
+            self.predicted.setText(degrees(future[-1]))
+            self.forecastTitle.setText(f"Dự báo {end:%H:%M}  ·  {end:%d/%m}")
+        else:
+            self.predicted.setText("—")
+            self.forecastTitle.setText("Chưa đủ dữ liệu")
+        self.plot.set_data(w.observations, future)
         self.predicted.setToolTip("Rê chuột trên đồ thị để xem từng giờ")
 
     def resizeEvent(self, event):
@@ -212,3 +239,4 @@ if __name__ == "__main__":
     window.resize(min(1040, screen.width()-30), min(680, screen.height()-55))
     window.show()
     sys.exit(app.exec_())
+

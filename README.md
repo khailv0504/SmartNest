@@ -2,7 +2,7 @@
 
 **Lê Văn Khải · Ứng dụng IoT · PyQt5**
 
-Ba công tắc điều khiển đèn trần, quạt và máy lạnh mô phỏng. Biểu đồ ngoài trời dùng số đo tại trạm Tân Sơn Nhất (VVTS), TP.HCM. Đường trắng biểu diễn 12 giờ vừa qua, đường vàng đứt nét dự báo từng giờ cho 6 giờ tiếp theo.
+Ba công tắc điều khiển đèn trần, quạt và máy lạnh mô phỏng. Biểu đồ ngoài trời dùng số đo tại trạm Tân Sơn Nhất (VVTS), TP.HCM. Đường trắng biểu diễn 12 giờ vừa qua, đường vàng đứt nét dự báo 6 mốc giờ tiếp theo.
 
 Logo ở góc trái phía trên và biểu tượng cửa sổ dùng chung ảnh nền trong suốt `assets/smartnest.png`. Tên Lê Văn Khải nằm dưới tên ứng dụng.
 
@@ -33,15 +33,15 @@ Sau lần cài đầu, có thể chạy lại lệnh trên hoặc nhấn **F5**.
 ## 2. Demo khoảng một phút
 
 1. **Bật/tắt thiết bị.** Lúc mở, đèn và quạt bật nên tổng công suất minh họa là 67 W. Bấm quạt để dừng cánh quay, tổng giảm còn 12 W. Bật lại quạt và bật máy lạnh, tổng tăng lên 967 W. Bấm **Tắt tất cả** để đưa tổng về 0 W.
-2. **Cập nhật thời tiết.** Bấm mũi tên tròn cạnh TP. Hồ Chí Minh. Khi có kết nối, ứng dụng tự kiểm tra mỗi 15 phút. Số liệu thay đổi khi trạm công bố bản tin tròn giờ tiếp theo. Dòng dưới cùng ghi ngày và giờ của số đo. Đồng hồ góc trên bên phải là giờ Việt Nam hiện tại.
-3. **Đọc dự báo.** Rê chuột qua từng chấm vàng để đọc ngày, giờ và nhiệt độ dự báo. Số vàng lớn là dự báo ở giờ thứ sáu tính từ lần đo cuối. Ví dụ, với số đo lúc 19 giờ, điểm cuối là 1 giờ sáng ngày hôm sau.
+2. **Cập nhật thời tiết.** Bấm mũi tên tròn cạnh TP. Hồ Chí Minh. Khi có kết nối, ứng dụng tự kiểm tra sau mỗi 60 giây. Ứng dụng nhận cả mốc phút 00 và phút 30. Dòng **Đo lúc** ghi giờ quan trắc gần nhất, **Đồng bộ API** ghi lần nhận dữ liệu hợp lệ gần nhất (giờ Việt Nam). Hai thời điểm này có thể khác nhau. Khi lỗi mạng, ứng dụng giữ giờ đồng bộ thành công trước đó và hiện “Bản lưu”. Dấu — nghĩa là phiên này chưa đồng bộ thành công. Khi số đo cũ hơn 90 phút, ứng dụng báo “Dữ liệu cũ”.
+3. **Đọc dự báo.** Rê chuột qua từng chấm vàng để đọc ngày, giờ và nhiệt độ dự báo. Ví dụ, lúc 20:30 đường trắng có cả số đo 20:30. Sáu dự báo từ mô hình theo giờ dùng dữ liệu đến 20:00 và lần lượt ứng với 21:00 đến 02:00 hôm sau. Nếu thiếu chuỗi 24 giờ, chỉ hiển thị số đo có thật.
 
 ## 3. Dữ liệu, mô hình và kết quả
 
 - **Huấn luyện.** `download_history.py` tải dữ liệu trạm VVTS từ [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/request/download.phtml). File `data/vvts_hourly.csv` có 42.856 mốc giờ sau khi lọc. Thời gian đã đổi sang UTC+7, nhiệt độ từ °F sang °C. Loại bản ghi thiếu nhiệt độ hoặc độ ẩm, bỏ các cửa sổ bị khuyết giờ. Không tự sinh số đo để lấp chỗ trống.
-- **Chạy ứng dụng.** `weather.py` đọc [bản tin METAR từ NOAA Aviation Weather Center](https://aviationweather.gov/data/api/) cho cùng [trạm VVTS](https://mesonet.agron.iastate.edu/sites/site.php?network=VN__ASOS&station=VVTS). Chọn 24 mốc tròn giờ liên tục mới nhất trong 72 giờ. Độ ẩm trực tuyến được tính gần đúng từ nhiệt độ và điểm sương. Một trạm chỉ đại diện cho khu vực trạm. Các quận khác có thể có nhiệt độ khác.
+- **Chạy ứng dụng.** `weather.py` đọc [bản tin METAR từ NOAA Aviation Weather Center](https://aviationweather.gov/data/api/) cho cùng [trạm VVTS](https://mesonet.agron.iastate.edu/sites/site.php?network=VN__ASOS&station=VVTS). Lọc quan trắc phút 00 và 30 trong 72 giờ. Mô hình vẫn dùng 24 mốc tròn giờ liên tục kết thúc tại giờ tròn của số đo mới nhất. Độ ẩm trực tuyến được tính gần đúng từ nhiệt độ và điểm sương. Một trạm chỉ đại diện cho khu vực trạm. Các quận khác có thể có nhiệt độ khác.
 - **Mô hình.** LSTM một tầng với 32 phần tử trạng thái ẩn. Mỗi giờ gồm nhiệt độ, độ ẩm và 4 giá trị sin/cos biểu diễn chu kỳ ngày và năm. Lớp tuyến tính trả về 6 mức thay đổi so với nhiệt độ cuối cùng. Cộng lại số đo cuối để có 6 nhiệt độ dự báo. File `assets/vvts.npz` đã chứa trọng số. Ứng dụng chỉ suy luận qua NumPy.
-- **Biểu đồ.** `widgets.py` dùng QPainter vẽ 13 điểm quan trắc cách nhau một giờ, bao phủ 12 giờ, và 6 điểm dự báo. `main.py` tách luồng cập nhật thời tiết khỏi các nút trong `room.py`. Bấm công tắc không gọi API hay làm thay đổi nhiệt độ.
+- **Biểu đồ.** `widgets.py` dùng QPainter vẽ tối đa 25 điểm quan trắc cách nhau 30 phút, bao phủ 12 giờ, và 6 điểm dự báo. `main.py` tách luồng cập nhật thời tiết khỏi các nút trong `room.py`. Bấm công tắc không gọi API hay làm thay đổi nhiệt độ.
 
 ### Kiểm tra theo thời gian
 
@@ -77,7 +77,7 @@ Sai số tuyệt đối trung bình (MAE) càng thấp càng tốt. Cột cuối
 - Nếu báo thiếu thư viện, kiểm tra thư mục hiện tại chứa `requirements.txt` rồi chạy lại các lệnh ở mục 2.
 - Nếu không thấy giao diện sau khi bấm F5, kiểm tra đã mở đúng thư mục **SmartNest** và đã chạy `run.cmd` ít nhất một lần.
 - Nếu gặp lỗi DLL của Qt, dùng đúng Python x64 trong `.venv`. Tránh chạy từ môi trường Anaconda có bản Qt khác.
-- Lệnh dưới đây chạy tám kiểm tra cục bộ, bao gồm tám tổ hợp bật/tắt và lỗi mạng giả lập.
+- Lệnh dưới đây chạy các kiểm tra cục bộ, bao gồm tám tổ hợp bật/tắt và lỗi mạng giả lập.
 
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
@@ -101,3 +101,4 @@ Nếu cần tự tải lại dữ liệu từ IEM, chạy lệnh dưới đây t
 ```powershell
 .\.venv\Scripts\python.exe download_history.py
 ```
+

@@ -22,9 +22,11 @@ class Weather:
     description: str
     symbol: str
 
+    observations: tuple  # Các số đo thực tế trong 12 giờ, gồm cả phút 30.
+
     @property
     def stamp(self):
-        return self.samples[-1][0]
+        return self.observations[-1][0]
 
 
 def condition(row, hour):
@@ -53,7 +55,7 @@ def humidity(t, dew):
 
 
 def parse(rows, now=None):
-    """Lấy chuỗi đủ 24 mốc tròn giờ mới nhất. Không nội suy chỗ thiếu."""
+    """Tách quan trắc nửa giờ cho đồ thị và chuỗi tròn giờ cho dự báo."""
     if not isinstance(rows, list):
         raise ValueError("API không trả danh sách quan trắc")
     now = now or datetime.now(VN)
@@ -66,15 +68,20 @@ def parse(rows, now=None):
             t, dew = float(row["temp"]), float(row["dewp"])
         except (KeyError, TypeError, ValueError, OverflowError, OSError):
             continue
-        if stamp > now or stamp.minute != 0 or not (10 <= t <= 45 and -30 <= dew <= t + 1):
+        if stamp > now or stamp.minute not in (0, 30) or stamp.second != 0 or not (10 <= t <= 45 and -30 <= dew <= t + 1):
             continue
         valid[stamp] = (t, humidity(t, dew), row)
-    for end in sorted(valid, reverse=True):
-        times = [end - timedelta(hours=i) for i in reversed(range(HISTORY))]
-        if all(t in valid for t in times):
-            points = tuple((t, *valid[t][:2]) for t in times)
-            return Weather(points, *condition(valid[end][2], end.hour))
-    raise ValueError("Không đủ 24 mốc liên tục")
+    if not valid:
+        raise ValueError("Chưa có số đo hợp lệ")
+    latest = max(valid)
+    observations = tuple((t, *valid[t][:2]) for t in sorted(valid)
+                         if t >= latest - timedelta(hours=12))
+    # Trọng số đã học từ các mốc HH:00. Không đưa mẫu cách 30 phút vào chuỗi này.
+    hour = latest.replace(minute=0)
+    times = [hour - timedelta(hours=i) for i in reversed(range(HISTORY))]
+    samples = tuple((t, *valid[t][:2]) for t in times if t in valid)
+    desc, symbol = condition(valid[latest][2], latest.hour)
+    return Weather(samples, desc, symbol, observations)
 
 
 def read_saved(cache=CACHE):
@@ -82,8 +89,7 @@ def read_saved(cache=CACHE):
     for path in (BUNDLED, cache):
         try:
             rows = json.loads(path.read_text(encoding="utf-8"))
-            # Bản ghi lịch sử vẫn mở được nếu đồng hồ máy tính bị đặt sai.
-            saved.append(parse(rows, datetime.max.replace(tzinfo=VN)))
+            saved.append(parse(rows))
         except (OSError, ValueError):
             continue
     return max(saved, key=lambda w: w.stamp, default=None)
@@ -92,13 +98,13 @@ def read_saved(cache=CACHE):
 def forecast(cache=CACHE):
     response = requests.get(URL, params={"ids": "VVTS", "format": "json", "hours": 72},
                             headers={"User-Agent": "SmartNest-HCMUTE-Weather/2.0"},
-                            timeout=(4, 9))
+                            timeout=(10, 12))
     response.raise_for_status()
     rows = response.json()
     current = parse(rows)
     old = read_saved(cache)
     if old and old.stamp > current.stamp and old.stamp <= datetime.now(VN):
-        return old
+        raise ValueError("Phản hồi cũ hơn số đo đã lưu")
     try:
         cache.parent.mkdir(parents=True, exist_ok=True)
         tmp = cache.with_suffix(".tmp")

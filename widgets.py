@@ -74,24 +74,31 @@ class Trend(QWidget):
     """Đường trắng là số đo, đường vàng là 6 mốc dự báo theo giờ."""
     past = []
 
-    def set_data(self, past, future, stamp):
-        self.stamp = stamp
+    def set_data(self, observations, future):
         self.setMouseTracking(True)
-        self.past, self.future = past, list(future)
+        self.past = [row[1] for row in observations]
+        self.future = list(future)
+        self.stamp = observations[-1][0]
+        self.start = self.stamp - timedelta(hours=12)
+        hour = self.stamp.replace(minute=0)
+        self.times = [row[0] for row in observations]
+        self.times += [hour + timedelta(hours=h + 1) for h in range(len(future))]
+        # Tính vị trí từ giờ đo thật để mốc :30 nằm giữa hai mốc :00.
+        self.offsets = [(t - self.start).total_seconds() / 3600 for t in self.times]
+        self.span_hours = self.offsets[-1] if self.future else 18
         self.update()
 
     def label_at(self, i):
         values = self.past + self.future
+        stamp = self.times[i]
         hours = i - len(self.past) + 1
-        stamp = self.stamp + timedelta(hours=hours)
         kind = "Dự báo" if hours > 0 else "Quan trắc"
         return f"{kind} {stamp:%H:%M %d/%m}   ·   {values[i]:.1f} °C".replace(".", ",")
 
     def mouseMoveEvent(self, event):
         if self.past:
-            last = len(self.past) + len(self.future) - 1
-            index = round((event.x() - 6) * last / max(1, self.width() - 51))
-            index = max(0, min(index, last))
+            target = (event.x() - 6) * self.span_hours / max(1, self.width() - 51)
+            index = min(range(len(self.times)), key=lambda i: abs(self.offsets[i] - target))
             QToolTip.showText(event.globalPos(), self.label_at(index), self)
 
     def leaveEvent(self, event):
@@ -109,7 +116,7 @@ class Trend(QWidget):
         x0, y0, x1, y1 = 6, 9, self.width() - 45, self.height() - 26
 
         def point(i, value):
-            x = x0 + i * (x1 - x0) / (len(values) - 1)
+            x = x0 + self.offsets[i] * (x1 - x0) / self.span_hours
             y = (y0 + y1) / 2 - (value - mid) * (y1 - y0) / (2 * span)
             return QPointF(x, y)
 
@@ -153,7 +160,12 @@ class Trend(QWidget):
         # Giờ địa phương, kể cả khi sáu mốc dự báo đi qua nửa đêm.
         for offset in (-12, -6, 0, 3, 6):
             stamp = self.stamp + timedelta(hours=offset)
-            x = point(offset + len(self.past) - 1, mid).x()
+            if offset > 0:
+                if not self.future:
+                    continue
+                stamp = stamp.replace(minute=0)
+            hours = (stamp - self.start).total_seconds() / 3600
+            x = x0 + hours * (x1 - x0) / self.span_hours
             left = max(x0, x - 25)
             p.setPen(QColor(gold if offset > 0 else "#e1dfde"))
             align = Qt.AlignLeft if offset == -12 else Qt.AlignHCenter

@@ -47,7 +47,7 @@ class DemoTests(unittest.TestCase):
             self.assertEqual(w.off.isEnabled(), any(states))
             self.assertTrue(np.isfinite(w.plot.future).all())
             self.assertEqual(w.plot.future, fixed)
-            self.assertEqual(w.inside.text(), f"{w.conditions.samples[-1][1]:.1f} °C".replace(".", ","))
+            self.assertEqual(w.inside.text(), f"{w.conditions.observations[-1][1]:.1f} °C".replace(".", ","))
         QTest.mouseClick(w.off, Qt.LeftButton)
         self.assertTrue(all(not b.isChecked() for b in w.buttons.values()))
         self.assertEqual(w.room.watts, 0)
@@ -78,31 +78,65 @@ class DemoTests(unittest.TestCase):
         QTest.qWait(100)
         self.assertEqual(fan.angle, old)
 
+    def snapshot(self):
+        return json.loads(BUNDLED.read_text(encoding="utf-8"))
+
     def test_forecast_labels(self):
         w = self.win
-        self.assertEqual(len(w.plot.past), 13)
+        end = datetime(2026, 12, 28, 20, 30, tzinfo=VN)
+        w.show_weather(parse(self.snapshot(), now=end))
+        self.assertEqual(len(w.plot.past), 25)
         self.assertEqual(len(w.plot.future), 6)
         self.assertEqual(w.titleGraph.text(), "Nhiệt độ ngoài trời")
-        self.assertEqual(w.plot.past[-1], w.conditions.samples[-1][1])
+        self.assertEqual(w.plot.past[-1], w.conditions.observations[-1][1])
+        self.assertIn("20:30", w.foot.text())
+        self.assertIn("Đồng bộ API", w.foot.text())
+        self.assertNotIn("METAR", w.foot.text())
         for widget in w.findChildren(QLabel) + w.findChildren(QPushButton):
             self.assertNotIn("lstm", (widget.text() + widget.toolTip()).lower())
         for h in range(1, 7):
-            target = w.conditions.stamp + timedelta(hours=h)
-            self.assertIn(target.strftime("%H:%M %d/%m"), w.plot.label_at(12+h))
-        self.assertIn("Bản lưu", w.source.text())
+            target = end.replace(minute=0) + timedelta(hours=h)
+            self.assertIn(target.strftime("%H:%M %d/%m"), w.plot.label_at(24+h))
 
-    def test_timestamp_and_gaps(self):
-        rows = json.loads(BUNDLED.read_text(encoding="utf-8"))
-        end = datetime(2026, 12, 28, 19, tzinfo=VN)
-        self.assertEqual(parse(rows, now=end).stamp, end)
-        self.assertEqual(parse(rows, now=end).samples[-1][1], 29.0)
-        with self.assertRaises(ValueError):
-            parse(rows, now=end - timedelta(minutes=1))
-        with self.assertRaises(ValueError):
-            parse(rows[:12] + rows[13:], now=end)
+    def test_half_hour(self):
+        rows = self.snapshot()
+        end = datetime(2026, 12, 28, 20, 30, tzinfo=VN)
+        earlier = parse(rows, now=end - timedelta(minutes=1))
+        latest = parse(rows[::-1], now=end)
+        self.assertEqual(earlier.stamp.minute, 0)
+        self.assertEqual(latest.stamp, end)
+        self.assertEqual(latest.samples, earlier.samples)
+        self.assertEqual(len(latest.samples), 24)
+        self.assertTrue(all(t.minute == 0 for t, _, _ in latest.samples))
+        self.assertEqual(latest.observations[-1][1], rows[0]["temp"])
         rows[0]["icaoId"] = "OTHER"
+        self.assertEqual(parse(rows, now=end).stamp, earlier.stamp)
         with self.assertRaises(ValueError):
-            parse(rows, now=end)
+            parse(rows[:1], now=end)
+
+    def test_incomplete_history(self):
+        end = datetime(2026, 12, 28, 20, 30, tzinfo=VN)
+        obs = parse(self.snapshot()[:1], now=end)
+        w = self.win
+        w.show_weather(obs)
+        self.assertEqual(w.plot.past, [obs.observations[-1][1]])
+        self.assertEqual(w.plot.future, [])
+        self.assertEqual(w.predicted.text(), "—")
+        self.assertFalse(w.grab().isNull())
+
+    def test_poll_timer(self):
+        with patch.object(Dashboard, "refresh") as refresh:
+            win = Dashboard(True)
+            self.assertTrue(win.poll.isActive())
+            self.assertEqual(win.poll.interval(), 60_000)
+            self.assertEqual(win.poll.timerType(), Qt.PreciseTimer)
+            self.assertEqual(refresh.call_count, 1)
+            win.poll.timeout.emit()
+            self.assertEqual(refresh.call_count, 2)
+            win.poll.stop()
+            win.close()
+            win.deleteLater()
+        self.assertFalse(self.win.poll.isActive())
 
     def test_cached_reports(self):
         rows = json.loads(BUNDLED.read_text(encoding="utf-8"))
@@ -110,7 +144,8 @@ class DemoTests(unittest.TestCase):
             file = Path(tmp) / "weather.json"
             file.write_text("bad cache", encoding="utf-8")
             self.assertIsNotNone(read_saved(file))
-            now = datetime.now(VN).replace(minute=0, second=0, microsecond=0)
+            now = datetime.now(VN).replace(second=0, microsecond=0)
+            now = now.replace(minute=30 if now.minute >= 30 else 0)
             for i, row in enumerate(rows):
                 row["obsTime"] = (now - timedelta(hours=i)).timestamp()
             get.return_value.json.return_value = rows
@@ -134,10 +169,11 @@ class DemoTests(unittest.TestCase):
     def test_network(self):
         w = self.win
         now = datetime.now(VN).replace(minute=0, second=0, microsecond=0)
-        live = Weather(tuple((now - timedelta(hours=i), 29, 71) for i in range(23, -1, -1)),
-                       "Có mây", "sun-cloud")
+        samples = tuple((now - timedelta(hours=i), 29, 71) for i in range(23, -1, -1))
+        live = Weather(samples, "Có mây", "sun-cloud", samples[-13:])
         for result in [OSError("offline"), live, OSError("offline")]:
             previous = w.conditions
+            previous_sync = w.last_sync
             with patch("main.forecast", side_effect=[result]):
                 QTest.mouseClick(w.reload, Qt.LeftButton)
                 for _ in range(100):
@@ -146,10 +182,12 @@ class DemoTests(unittest.TestCase):
                         break
                 self.assertTrue(w.reload.isEnabled())
                 if isinstance(result, OSError):
-                    self.assertIn("Bản lưu", w.source.text())
+                    self.assertIn("Bản lưu", w.foot.text())
+                    self.assertEqual(w.last_sync, previous_sync)
                     self.assertEqual(w.conditions, previous)
                 else:
-                    self.assertIn("METAR", w.source.text())
+                    self.assertIsNotNone(w.last_sync)
+                    self.assertIn(w.last_sync.strftime("%H:%M:%S"), w.foot.text())
                     self.assertIn("71%", w.humidity.text())
                     self.assertEqual(w.plot.past, [29] * 13)
 
