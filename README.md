@@ -36,8 +36,6 @@ Sau lần cài đầu, có thể chạy lại lệnh trên hoặc nhấn **F5**.
 2. **Cập nhật thời tiết.** Bấm mũi tên tròn cạnh TP. Hồ Chí Minh. Khi có kết nối, ứng dụng tự kiểm tra mỗi 15 phút. Số liệu thay đổi khi trạm công bố bản tin tròn giờ tiếp theo. Dòng dưới cùng ghi ngày và giờ của số đo. Đồng hồ góc trên bên phải là giờ Việt Nam hiện tại.
 3. **Đọc dự báo.** Rê chuột qua từng chấm vàng để đọc ngày, giờ và nhiệt độ dự báo. Số vàng lớn là dự báo ở giờ thứ sáu tính từ lần đo cuối. Ví dụ, với số đo lúc 19 giờ, điểm cuối là 1 giờ sáng ngày hôm sau.
 
-**Khi mất mạng** — Ứng dụng hiển thị “Bản lưu” kèm mốc đo. Nếu máy chưa lưu bản tin nào, chương trình dùng 24 quan trắc thật kèm trong ZIP, kết thúc lúc 19 giờ ngày 28/12/2026. Dự báo lúc này được tính tại thời điểm đã lưu, có thể đã qua so với thời gian hiện tại. Nếu API trả về dữ liệu trễ hơn 90 phút, ứng dụng ghi “Dữ liệu cũ”. Bản lưu của máy nằm trong `%LOCALAPPDATA%\SmartNest\vvts.json`.
-
 ## 3. Dữ liệu, mô hình và kết quả
 
 - **Huấn luyện.** `download_history.py` tải dữ liệu trạm VVTS từ [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/request/download.phtml). File `data/vvts_hourly.csv` có 42.856 mốc giờ sau khi lọc. Thời gian đã đổi sang UTC+7, nhiệt độ từ °F sang °C. Loại bản ghi thiếu nhiệt độ hoặc độ ẩm, bỏ các cửa sổ bị khuyết giờ. Không tự sinh số đo để lấp chỗ trống.
