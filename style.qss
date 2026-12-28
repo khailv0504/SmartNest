@@ -1,0 +1,34 @@
+QWidget {color: white; font-size: 15px;}
+QLabel {background: transparent; border: none;}
+QLabel#brand {font-weight: 600; font-size: 22px;}
+QLabel#author {font-weight: 500; font-size: 16px; color: #fff2de;}
+QLabel#clock {font-weight: 600; font-size: 15px;}
+QLabel#titleDevices {font-size: 40px; font-weight: 700;}
+QLabel#total {font-size: 16px; color: #f0eeeb;}
+QPushButton#off, QPushButton#reload {
+    color: white; font-weight: 600; font-size: 14px;
+    background: rgba(28, 24, 22, 172);
+    border: 1px solid rgba(255,255,255,55);
+}
+QPushButton#off {padding: 0 17px; min-height: 38px; border-radius: 20px;}
+QPushButton#reload {border-radius: 15px; background: rgba(255,255,255,24);}
+QPushButton#off:hover, QPushButton#reload:hover {background: rgba(22,19,18,220);}
+QPushButton#off:focus, QPushButton#reload:focus {border: 1px solid #ffce78;}
+QPushButton#off:pressed, QPushButton#reload:pressed {background: #594938;}
+QPushButton#off:disabled, QPushButton#reload:disabled {color: #c1bfbb; background: rgba(37,33,29,134);}
+QFrame#graph, QFrame#weather {
+    border: 1px solid rgba(255,255,255,45);
+    background-color: rgba(25,23,23,185);
+    border-radius: 21px;
+}
+QLabel#titleWeather, QLabel#titleGraph {font-size: 18px; font-weight: 600;}
+QLabel#outdoor {font-size: 52px; font-weight: 400;}
+QLabel#description {font-size: 17px; font-weight: 600;}
+QLabel#humidity {font-size: 14px; color: #eeedea;}
+QLabel#source {font-size: 13px; color: #dad7d4; padding-top: 5px;}
+QLabel#inside, QLabel#predicted {font-size: 28px; font-weight: 600;}
+QLabel#predicted, QLabel#forecastTitle {color: #ffcb73;}
+QLabel#forecastTitle {font-size: 14px; font-weight: 600;}
+QLabel#foot {font-size: 13px; color: #f4f2ef;}
+
+QToolTip {background: #302c29; color: white; padding: 5px; border: 1px solid #796959;}

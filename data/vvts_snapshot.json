@@ -1,0 +1,242 @@
+[
+  {
+    "icaoId": "VVTS",
+    "obsTime": 1798459200,
+    "reportTime": "2026-12-28T12:00:00.000Z",
+    "temp": 29,
+    "dewp": 21,
+    "cover": "CAVOK",
+    "wxString": null,
+    "rawOb": "METAR VVTS 281200Z 23006KT CAVOK 29/21 Q1014 NOSIG"
+  },
+  {
+    "icaoId": "VVTS",
+    "obsTime": 1798455600,
+    "reportTime": "2026-12-28T11:00:00.000Z",
+    "temp": 28,
+    "dewp": 21,
+    "cover": "CAVOK",
+    "wxString": null,
+    "rawOb": "METAR VVTS 281100Z 25008KT CAVOK 28/21 Q1013 NOSIG"
+  },
+  {
+    "icaoId": "VVTS",
+    "obsTime": 1798452000,
+    "reportTime": "2026-12-28T10:00:00.000Z",
+    "temp": 30,
+    "dewp": 22,
+    "cover": "CAVOK",
+    "wxString": null,
+    "rawOb": "METAR VVTS 281000Z 27008KT CAVOK 30/22 Q1012 NOSIG"
+  },
+  {
+    "icaoId": "VVTS",
+    "obsTime": 1798448400,
+    "reportTime": "2026-12-28T09:00:00.000Z",
+    "temp": 32,
+    "dewp": 20,
+    "cover": "FEW",
+    "wxString": null,
+    "rawOb": "METAR VVTS 280900Z 01004KT 330V050 9999 FEW038 32/20 Q1011 NOSIG"
+  },
+  {
+    "icaoId": "VVTS",
+    "obsTime": 1798444800,
+    "reportTime": "2026-12-28T08:00:00.000Z",
+    "temp": 32,
+    "dewp": 21,
+    "cover": "FEW",
+    "wxString": null,
+    "rawOb": "METAR VVTS 280800Z VRB02KT 9999 FEW027 32/21 Q1012 NOSIG"
+  },
+  {
+    "icaoId": "VVTS",
+    "obsTime": 1798441200,
+    "reportTime": "2026-12-28T07:00:00.000Z",
+    "temp": 32,
+    "dewp": 21,
+    "cover": "CAVOK",
+    "wxString": null,
+    "rawOb": "METAR VVTS 280700Z VRB03KT CAVOK 32/21 Q1012 NOSIG"
+  },
+  {
+    "icaoId": "VVTS",
+    "obsTime": 1798437600,
+    "reportTime": "2026-12-28T06:00:00.000Z",
+    "temp": 32,
+    "dewp": 21,
+    "cover": "FEW",
+    "wxString": null,
+    "rawOb": "METAR VVTS 280600Z VRB02KT 9999 FEW033 32/21 Q1013 NOSIG"
+  },
+  {
+    "icaoId": "VVTS",
+    "obsTime": 1798434000,
+    "reportTime": "2026-12-28T05:00:00.000Z",
+    "temp": 30,
+    "dewp": 20,
+    "cover": "FEW",
+    "wxString": null,
+    "rawOb": "METAR VVTS 280500Z 03003KT 330V130 9999 FEW030 30/20 Q1015 NOSIG"
+  },
+  {
+    "icaoId": "VVTS",
+    "obsTime": 1798430400,
+    "reportTime": "2026-12-28T04:00:00.000Z",
+    "temp": 29,
+    "dewp": 20,
+    "cover": "CAVOK",
+    "wxString": null,
+    "rawOb": "METAR VVTS 280400Z VRB03KT CAVOK 29/20 Q1016 NOSIG"
+  },
+  {
+    "icaoId": "VVTS",
+    "obsTime": 1798426800,
+    "reportTime": "2026-12-28T03:00:00.000Z",
+    "temp": 27,
+    "dewp": 19,
+    "cover": "CAVOK",
+    "wxString": null,
+    "rawOb": "METAR VVTS 280300Z 34004KT 300V060 CAVOK 27/19 Q1016 NOSIG"
+  },
+  {
+    "icaoId": "VVTS",
+    "obsTime": 1798423200,
+    "reportTime": "2026-12-28T02:00:00.000Z",
+    "temp": 25,
+    "dewp": 19,
+    "cover": "FEW",
+    "wxString": null,
+    "rawOb": "METAR VVTS 280200Z 35006KT 290V030 9999 FEW024 25/19 Q1017 NOSIG"
+  },
+  {
+    "icaoId": "VVTS",
+    "obsTime": 1798419600,
+    "reportTime": "2026-12-28T01:00:00.000Z",
+    "temp": 23,
+    "dewp": 19,
+    "cover": "FEW",
+    "wxString": null,
+    "rawOb": "METAR VVTS 280100Z 34005KT 310V010 9999 FEW023 23/19 Q1016 NOSIG"
+  },
+  {
+    "icaoId": "VVTS",
+    "obsTime": 1798416000,
+    "reportTime": "2026-12-28T00:00:00.000Z",
+    "temp": 22,
+    "dewp": 19,
+    "cover": "FEW",
+    "wxString": null,
+    "rawOb": "METAR VVTS 280000Z 34005KT 9999 FEW022 22/19 Q1015 NOSIG"
+  },
+  {
+    "icaoId": "VVTS",
+    "obsTime": 1798412400,
+    "reportTime": "2026-12-27T23:00:00.000Z",
+    "temp": 22,
+    "dewp": 18,
+    "cover": "FEW",
+    "wxString": null,
+    "rawOb": "METAR VVTS 272300Z 34005KT 9999 FEW022 22/18 Q1015 NOSIG"
+  },
+  {
+    "icaoId": "VVTS",
+    "obsTime": 1798408800,
+    "reportTime": "2026-12-27T22:00:00.000Z",
+    "temp": 23,
+    "dewp": 18,
+    "cover": "CAVOK",
+    "wxString": null,
+    "rawOb": "METAR VVTS 272200Z 33004KT CAVOK 23/18 Q1014 NOSIG"
+  },
+  {
+    "icaoId": "VVTS",
+    "obsTime": 1798405200,
+    "reportTime": "2026-12-27T21:00:00.000Z",
+    "temp": 24,
+    "dewp": 18,
+    "cover": "CAVOK",
+    "wxString": null,
+    "rawOb": "METAR VVTS 272100Z 33004KT CAVOK 24/18 Q1014 NOSIG"
+  },
+  {
+    "icaoId": "VVTS",
+    "obsTime": 1798401600,
+    "reportTime": "2026-12-27T20:00:00.000Z",
+    "temp": 24,
+    "dewp": 18,
+    "cover": "CAVOK",
+    "wxString": null,
+    "rawOb": "METAR VVTS 272000Z 36005KT CAVOK 24/18 Q1014 NOSIG"
+  },
+  {
+    "icaoId": "VVTS",
+    "obsTime": 1798398000,
+    "reportTime": "2026-12-27T19:00:00.000Z",
+    "temp": 24,
+    "dewp": 18,
+    "cover": "CAVOK",
+    "wxString": null,
+    "rawOb": "METAR VVTS 271900Z 36003KT 320V030 CAVOK 24/18 Q1014 NOSIG"
+  },
+  {
+    "icaoId": "VVTS",
+    "obsTime": 1798394400,
+    "reportTime": "2026-12-27T18:00:00.000Z",
+    "temp": 24,
+    "dewp": 17,
+    "cover": "CAVOK",
+    "wxString": null,
+    "rawOb": "METAR VVTS 271800Z 36007KT 330V030 CAVOK 24/17 Q1015 NOSIG"
+  },
+  {
+    "icaoId": "VVTS",
+    "obsTime": 1798390800,
+    "reportTime": "2026-12-27T17:00:00.000Z",
+    "temp": 25,
+    "dewp": 17,
+    "cover": "CAVOK",
+    "wxString": null,
+    "rawOb": "METAR VVTS 271700Z 35005KT 310V020 CAVOK 25/17 Q1015 NOSIG"
+  },
+  {
+    "icaoId": "VVTS",
+    "obsTime": 1798387200,
+    "reportTime": "2026-12-27T16:00:00.000Z",
+    "temp": 26,
+    "dewp": 17,
+    "cover": "CAVOK",
+    "wxString": null,
+    "rawOb": "METAR VVTS 271600Z 03004KT CAVOK 26/17 Q1015 NOSIG"
+  },
+  {
+    "icaoId": "VVTS",
+    "obsTime": 1798383600,
+    "reportTime": "2026-12-27T15:00:00.000Z",
+    "temp": 26,
+    "dewp": 17,
+    "cover": "CAVOK",
+    "wxString": null,
+    "rawOb": "METAR VVTS 271500Z 02005KT CAVOK 26/17 Q1015 NOSIG"
+  },
+  {
+    "icaoId": "VVTS",
+    "obsTime": 1798380000,
+    "reportTime": "2026-12-27T14:00:00.000Z",
+    "temp": 27,
+    "dewp": 17,
+    "cover": "CAVOK",
+    "wxString": null,
+    "rawOb": "METAR VVTS 271400Z 04007KT CAVOK 27/17 Q1015 NOSIG"
+  },
+  {
+    "icaoId": "VVTS",
+    "obsTime": 1798376400,
+    "reportTime": "2026-12-27T13:00:00.000Z",
+    "temp": 29,
+    "dewp": 18,
+    "cover": "CAVOK",
+    "wxString": null,
+    "rawOb": "METAR VVTS 271300Z 03006KT CAVOK 29/18 Q1014 NOSIG"
+  }
+]

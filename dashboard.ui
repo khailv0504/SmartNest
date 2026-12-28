@@ -1,0 +1,385 @@
+<?xml version='1.0' encoding='utf-8'?>
+<ui version="4.0">
+  <class>Dashboard</class>
+  <widget class="QWidget" name="Dashboard">
+    <property name="geometry">
+      <rect>
+        <x>0</x>
+        <y>0</y>
+        <width>1040</width>
+        <height>680</height>
+      </rect>
+    </property>
+    <property name="windowTitle">
+      <string>SmartNest</string>
+    </property>
+    <property name="minimumSize">
+      <size>
+        <width>820</width>
+        <height>535</height>
+      </size>
+    </property>
+    <layout class="QVBoxLayout" name="rootLayout" stretch="0,4,0,0,2,0,0">
+      <property name="leftMargin">
+        <number>44</number>
+      </property>
+      <property name="topMargin">
+        <number>24</number>
+      </property>
+      <property name="rightMargin">
+        <number>44</number>
+      </property>
+      <property name="bottomMargin">
+        <number>20</number>
+      </property>
+      <property name="spacing">
+        <number>15</number>
+      </property>
+      <item>
+        <layout class="QHBoxLayout" name="top" stretch="0,1,0">
+          <property name="spacing">
+            <number>12</number>
+          </property>
+          <item>
+            <widget class="QLabel" name="logo">
+              <property name="text">
+                <string />
+              </property>
+            </widget>
+          </item>
+          <item>
+            <layout class="QVBoxLayout" name="identity">
+              <property name="spacing">
+                <number>0</number>
+              </property>
+              <item>
+                <widget class="QLabel" name="brand">
+                  <property name="text">
+                    <string>SmartNest</string>
+                  </property>
+                </widget>
+              </item>
+              <item>
+                <widget class="QLabel" name="author">
+                  <property name="text">
+                    <string>Lê Văn Khải</string>
+                  </property>
+                </widget>
+              </item>
+            </layout>
+          </item>
+          <item>
+            <widget class="QLabel" name="clock">
+              <property name="text">
+                <string>00:00</string>
+              </property>
+            </widget>
+          </item>
+        </layout>
+      </item>
+      <item>
+        <spacer name="air">
+          <property name="orientation">
+            <enum>Qt::Vertical</enum>
+          </property>
+          <property name="sizeHint" stdset="0">
+            <size>
+              <width>1</width>
+              <height>15</height>
+            </size>
+          </property>
+        </spacer>
+      </item>
+      <item>
+        <layout class="QHBoxLayout" name="roomHeading" stretch="1,0">
+          <item>
+            <layout class="QVBoxLayout" name="roomText">
+              <property name="spacing">
+                <number>2</number>
+              </property>
+              <item>
+                <widget class="QLabel" name="titleDevices">
+                  <property name="text">
+                    <string>Phòng khách</string>
+                  </property>
+                </widget>
+              </item>
+              <item>
+                <widget class="QLabel" name="total">
+                  <property name="text">
+                    <string>Thiết bị đang bật</string>
+                  </property>
+                </widget>
+              </item>
+            </layout>
+          </item>
+          <item alignment="Qt::AlignBottom">
+            <widget class="QPushButton" name="off">
+              <property name="text">
+                <string>Tắt tất cả</string>
+              </property>
+            </widget>
+          </item>
+        </layout>
+      </item>
+      <item>
+        <layout class="QGridLayout" name="actuators" columnstretch="1,1,1">
+          <property name="horizontalSpacing">
+            <number>16</number>
+          </property>
+          <item row="0" column="0">
+            <widget class="DeviceButton" name="light">
+              <property name="text">
+                <string>Đèn</string>
+              </property>
+              <property name="checkable">
+                <bool>true</bool>
+              </property>
+              <property name="sizePolicy">
+                <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+                  <horstretch>0</horstretch>
+                  <verstretch>0</verstretch>
+                </sizepolicy>
+              </property>
+            </widget>
+          </item>
+          <item row="0" column="1">
+            <widget class="DeviceButton" name="fan">
+              <property name="text">
+                <string>Quạt</string>
+              </property>
+              <property name="checkable">
+                <bool>true</bool>
+              </property>
+              <property name="sizePolicy">
+                <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+                  <horstretch>0</horstretch>
+                  <verstretch>0</verstretch>
+                </sizepolicy>
+              </property>
+            </widget>
+          </item>
+          <item row="0" column="2">
+            <widget class="DeviceButton" name="ac">
+              <property name="text">
+                <string>Máy lạnh</string>
+              </property>
+              <property name="checkable">
+                <bool>true</bool>
+              </property>
+              <property name="sizePolicy">
+                <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+                  <horstretch>0</horstretch>
+                  <verstretch>0</verstretch>
+                </sizepolicy>
+              </property>
+            </widget>
+          </item>
+        </layout>
+      </item>
+      <item>
+        <spacer name="between">
+          <property name="orientation">
+            <enum>Qt::Vertical</enum>
+          </property>
+          <property name="sizeHint" stdset="0">
+            <size>
+              <width>1</width>
+              <height>0</height>
+            </size>
+          </property>
+        </spacer>
+      </item>
+      <item>
+        <layout class="QHBoxLayout" name="panels" stretch="1,2">
+          <property name="spacing">
+            <number>16</number>
+          </property>
+          <item>
+            <widget class="QFrame" name="weather">
+              <layout class="QVBoxLayout" name="weatherLayout" stretch="0,1,0,0,0">
+                <property name="leftMargin">
+                  <number>22</number>
+                </property>
+                <property name="topMargin">
+                  <number>16</number>
+                </property>
+                <property name="rightMargin">
+                  <number>22</number>
+                </property>
+                <property name="bottomMargin">
+                  <number>18</number>
+                </property>
+                <property name="spacing">
+                  <number>4</number>
+                </property>
+                <item>
+                  <layout class="QHBoxLayout" name="weatherHead" stretch="1,0">
+                    <item>
+                      <widget class="QLabel" name="titleWeather">
+                        <property name="text">
+                          <string>TP. Hồ Chí Minh</string>
+                        </property>
+                      </widget>
+                    </item>
+                    <item>
+                      <widget class="QPushButton" name="reload">
+                        <property name="toolTip">
+                          <string>Cập nhật thời tiết</string>
+                        </property>
+                        <property name="accessibleName">
+                          <string>Cập nhật thời tiết</string>
+                        </property>
+                      </widget>
+                    </item>
+                  </layout>
+                </item>
+                <item>
+                  <layout class="QHBoxLayout" name="reading" stretch="1,0">
+                    <property name="spacing">
+                      <number>4</number>
+                    </property>
+                    <item>
+                      <widget class="QLabel" name="outdoor">
+                        <property name="text">
+                          <string>—</string>
+                        </property>
+                      </widget>
+                    </item>
+                    <item>
+                      <widget class="QLabel" name="symbol">
+                        <property name="text">
+                          <string />
+                        </property>
+                      </widget>
+                    </item>
+                  </layout>
+                </item>
+                <item>
+                  <widget class="QLabel" name="description">
+                    <property name="text">
+                      <string>Đang cập nhật</string>
+                    </property>
+                  </widget>
+                </item>
+                <item>
+                  <widget class="QLabel" name="humidity">
+                    <property name="text">
+                      <string>Độ ẩm ngoài trời</string>
+                    </property>
+                  </widget>
+                </item>
+                <item>
+                  <widget class="QLabel" name="source">
+                    <property name="text">
+                      <string>METAR</string>
+                    </property>
+                  </widget>
+                </item>
+              </layout>
+            </widget>
+          </item>
+          <item>
+            <widget class="QFrame" name="graph">
+              <layout class="QVBoxLayout" name="graphLayout" stretch="0,0,1">
+                <property name="leftMargin">
+                  <number>22</number>
+                </property>
+                <property name="topMargin">
+                  <number>17</number>
+                </property>
+                <property name="rightMargin">
+                  <number>22</number>
+                </property>
+                <property name="bottomMargin">
+                  <number>13</number>
+                </property>
+                <property name="spacing">
+                  <number>4</number>
+                </property>
+                <item>
+                  <layout class="QHBoxLayout" name="graphHeading" stretch="1,0">
+                    <item>
+                      <widget class="QLabel" name="titleGraph">
+                        <property name="text">
+                          <string>Nhiệt độ ngoài trời</string>
+                        </property>
+                      </widget>
+                    </item>
+                    <item>
+                      <widget class="QLabel" name="forecastTitle">
+                        <property name="text">
+                          <string>Dự báo sau 6 giờ</string>
+                        </property>
+                      </widget>
+                    </item>
+                  </layout>
+                </item>
+                <item>
+                  <layout class="QHBoxLayout" name="graphNumbers" stretch="1,0">
+                    <item>
+                      <widget class="QLabel" name="inside">
+                        <property name="text">
+                          <string>—</string>
+                        </property>
+                      </widget>
+                    </item>
+                    <item>
+                      <widget class="QLabel" name="predicted">
+                        <property name="text">
+                          <string>—</string>
+                        </property>
+                      </widget>
+                    </item>
+                  </layout>
+                </item>
+                <item>
+                  <widget class="Trend" name="plot">
+                    <property name="minimumSize">
+                      <size>
+                        <width>0</width>
+                        <height>78</height>
+                      </size>
+                    </property>
+                  </widget>
+                </item>
+              </layout>
+            </widget>
+          </item>
+        </layout>
+      </item>
+      <item>
+        <layout class="QHBoxLayout" name="footLayout" stretch="1">
+          <item>
+            <widget class="QLabel" name="foot">
+              <property name="text">
+                <string>Trạm Tân Sơn Nhất  ·  TP.HCM</string>
+              </property>
+            </widget>
+          </item>
+        </layout>
+      </item>
+    </layout>
+  </widget>
+  <customwidgets>
+    <customwidget>
+      <class>DeviceButton</class>
+      <extends>QPushButton</extends>
+      <header>widgets.h</header>
+    </customwidget>
+    <customwidget>
+      <class>Trend</class>
+      <extends>QWidget</extends>
+      <header>widgets.h</header>
+    </customwidget>
+  </customwidgets>
+  <tabstops>
+    <tabstop>light</tabstop>
+    <tabstop>fan</tabstop>
+    <tabstop>ac</tabstop>
+    <tabstop>off</tabstop>
+    <tabstop>reload</tabstop>
+  </tabstops>
+  <resources />
+  <connections />
+</ui>
