@@ -101,7 +101,3 @@ Nếu cần tự tải lại dữ liệu từ IEM, chạy lệnh dưới đây t
 ```powershell
 .\.venv\Scripts\python.exe download_history.py
 ```
-
-## Ghi nhận nguồn
-
-Bản demo dựa trên [SmartNest-HCMUTE của tienthinh2006](https://github.com/tienthinh2006/SmartNest-HCMUTE). Ba công tắc, chức năng tắt tất cả, bố cục Qt và hình nền phòng khách từ bản SmartNest PyQt5 được giữ lại. Mô hình nhiệt độ phòng cũ đã được thay bằng mô hình nhiệt độ ngoài trời. Giao diện lấy cảm hứng từ Apple Home. Hình nền được tạo riêng cho bản demo.
