@@ -22,39 +22,23 @@ Dùng **Python 3.12 x64** và chọn cài Python Launcher. Nếu dùng F5, cài 
 
 Lần đầu cần Internet để tải thư viện. Chương trình tạo `.venv`, cài các gói còn thiếu và chạy ứng dụng. Mỗi lần khởi động, PyQt5 đọc `dashboard.ui` rồi tự tạo hoặc cập nhật `ui_dashboard.py` nếu cần. Bạn không cần mở Qt Designer, cài Qt Creator hay sửa file giao diện.
 
-Sau lần cài đầu, có thể chạy lại lệnh trên hoặc nhấn **F5** và chọn cấu hình **SmartNest**. Nếu dùng nút chạy Python của VS Code, nhấn **Ctrl + Shift + P → Python: Select Interpreter** rồi chọn `.venv\Scripts\python.exe`, mở `main.py` và bấm **Run Python File**.
+Sau lần cài đầu, có thể chạy lại lệnh trên hoặc nhấn **F5**. Nếu dùng nút chạy Python của VS Code, nhấn **Ctrl + Shift + P → Python: Select Interpreter** rồi chọn `.venv\Scripts\python.exe`, mở `main.py` và bấm **Run Python File**.
 
-**Khi lên lớp**, để dùng bản lưu quan trắc khi Wi-Fi yếu, chạy lệnh sau. Nút làm mới thời tiết vẫn cho phép thử tải dữ liệu thật nếu bạn chủ động bấm.
+**Khi không kết nối wifi**, chạy lệnh sau. Nút làm mới thời tiết vẫn cho phép thử tải dữ liệu thật nếu bạn chủ động bấm.
 
 ```powershell
 .\run.cmd --offline
 ```
 
-## 2. Tự tạo venv để giải thích cho thầy
-
-Bạn có thể bỏ qua phần này nếu đã chạy thành công bằng `run.cmd`. Các lệnh dưới đây gọi trực tiếp Python của môi trường ảo, dùng được cả khi PowerShell chặn Activate.ps1.
-
-```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe main.py
-```
-
-- `venv` tách các gói của đồ án khỏi Python hệ thống.
-- `PyQt5` tạo giao diện, xử lý nút nhấn và vẽ đồ thị bằng QPainter.
-- `requests` tải thời tiết mà không cần API key.
-- `numpy` chạy mô hình đã huấn luyện. Không cần GPU hay PyTorch để demo.
-
-## 3. Demo khoảng một phút
+## 2. Demo khoảng một phút
 
 1. **Bật/tắt thiết bị.** Lúc mở, đèn và quạt bật nên tổng công suất minh họa là 67 W. Bấm quạt để dừng cánh quay, tổng giảm còn 12 W. Bật lại quạt và bật máy lạnh, tổng tăng lên 967 W. Bấm **Tắt tất cả** để đưa tổng về 0 W.
 2. **Cập nhật thời tiết.** Bấm mũi tên tròn cạnh TP. Hồ Chí Minh. Khi có kết nối, ứng dụng tự kiểm tra mỗi 15 phút. Số liệu thay đổi khi trạm công bố bản tin tròn giờ tiếp theo. Dòng dưới cùng ghi ngày và giờ của số đo. Đồng hồ góc trên bên phải là giờ Việt Nam hiện tại.
 3. **Đọc dự báo.** Rê chuột qua từng chấm vàng để đọc ngày, giờ và nhiệt độ dự báo. Số vàng lớn là dự báo ở giờ thứ sáu tính từ lần đo cuối. Ví dụ, với số đo lúc 19 giờ, điểm cuối là 1 giờ sáng ngày hôm sau.
-4. **Giải thích với thầy.** “Em lấy nhiệt độ và độ ẩm 24 giờ gần nhất tại trạm Tân Sơn Nhất, kết hợp thông tin về giờ trong ngày và mùa trong năm. Mô hình dự báo nhiệt độ từng giờ trong sáu giờ tới. Ba công tắc chỉ điều khiển thiết bị mô phỏng trong phòng.”
 
 **Khi mất mạng** — Ứng dụng hiển thị “Bản lưu” kèm mốc đo. Nếu máy chưa lưu bản tin nào, chương trình dùng 24 quan trắc thật kèm trong ZIP, kết thúc lúc 19 giờ ngày 28/12/2026. Dự báo lúc này được tính tại thời điểm đã lưu, có thể đã qua so với thời gian hiện tại. Nếu API trả về dữ liệu trễ hơn 90 phút, ứng dụng ghi “Dữ liệu cũ”. Bản lưu của máy nằm trong `%LOCALAPPDATA%\SmartNest\vvts.json`.
 
-## 4. Dữ liệu, mô hình và kết quả
+## 3. Dữ liệu, mô hình và kết quả
 
 - **Huấn luyện.** `download_history.py` tải dữ liệu trạm VVTS từ [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/request/download.phtml). File `data/vvts_hourly.csv` có 42.856 mốc giờ sau khi lọc. Thời gian đã đổi sang UTC+7, nhiệt độ từ °F sang °C. Loại bản ghi thiếu nhiệt độ hoặc độ ẩm, bỏ các cửa sổ bị khuyết giờ. Không tự sinh số đo để lấp chỗ trống.
 - **Chạy ứng dụng.** `weather.py` đọc [bản tin METAR từ NOAA Aviation Weather Center](https://aviationweather.gov/data/api/) cho cùng [trạm VVTS](https://mesonet.agron.iastate.edu/sites/site.php?network=VN__ASOS&station=VVTS). Chọn 24 mốc tròn giờ liên tục mới nhất trong 72 giờ. Độ ẩm trực tuyến được tính gần đúng từ nhiệt độ và điểm sương. Một trạm chỉ đại diện cho khu vực trạm. Các quận khác có thể có nhiệt độ khác.
@@ -89,7 +73,7 @@ Sai số tuyệt đối trung bình (MAE) càng thấp càng tốt. Cột cuối
 .\.venv\Scripts\python.exe evaluate.py
 ```
 
-## 5. Kiểm tra và gỡ lỗi
+## 4. Kiểm tra và gỡ lỗi
 
 - Nếu báo không tìm thấy Python, kiểm tra `py -3.12 --version` hoặc `python --version`. Cài Python 3.12 x64 và mở lại VS Code nếu thiếu.
 - Nếu báo thiếu thư viện, kiểm tra thư mục hiện tại chứa `requirements.txt` rồi chạy lại các lệnh ở mục 2.
@@ -101,7 +85,7 @@ Sai số tuyệt đối trung bình (MAE) càng thấp càng tốt. Cột cuối
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-## 6. Huấn luyện lại nếu muốn tìm hiểu sâu
+## 5. Huấn luyện lại nếu muốn tìm hiểu sâu
 
 Bỏ qua khi demo. Trọng số đã có ở `assets/vvts.npz`. Nếu muốn tái tạo, dùng môi trường riêng sau. Script sẽ ghi lại file trọng số trong dự án, nên hãy sao chép dự án trước nếu muốn giữ cả hai bản.
 
